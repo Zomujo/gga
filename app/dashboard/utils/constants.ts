@@ -4,6 +4,7 @@ export const tabs = [
   { id: "cases", label: "Cases", mobileLabel: "Cases" },
   { id: "locations", label: "Locations", mobileLabel: "Places" },
   { id: "departments", label: "Departments", mobileLabel: "Depts" },
+  { id: "users", label: "Users", mobileLabel: "Users" },
 ];
 
 export const baseFlow = [

@@ -161,6 +161,26 @@ export async function getUser(token: string, id: string): Promise<ApiUser> {
   return mapUser(found);
 }
 
+export async function createAdminUser(
+  token: string,
+  input: {
+    fullName: string;
+    email: string;
+    password: string;
+    locationId: string;
+  }
+): Promise<ApiUser> {
+  const payload = await request<RawApiSuccess<RawUser>>("/users", {
+    method: "POST",
+    token,
+    body: {
+      ...input,
+      role: "ADMIN",
+    },
+  });
+  return mapUser(unwrapData<RawUser>(payload));
+}
+
 export async function submitComplaint(
   token: string,
   input: { phoneNumber: string; district: string; category: string; otherCategory?: string; description?: string }

@@ -13,10 +13,12 @@ import { DepartmentsTab } from "./components/DepartmentsTab";
 import { LocationsTab } from "./components/LocationsTab";
 import { MonitoringTab } from "./components/MonitoringTab";
 import { StaffDashboardTab } from "./components/StaffDashboardTab";
+import { UsersTab } from "./components/UsersTab";
 import { CaseDetailsModal } from "./components/CaseDetailsModal";
 import { NewCaseModal } from "./components/NewCaseModal";
 import {
   createDepartment,
+  createAdminUser,
   createLocation,
   getDepartments,
   getLocations,
@@ -25,6 +27,13 @@ import {
   type ApiLocation,
 } from "@/lib/api";
 import { clearSessionCache } from "@/lib/storage";
+
+function generatePassword() {
+  const characters =
+    "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*";
+  const values = crypto.getRandomValues(new Uint32Array(16));
+  return Array.from(values, (value) => characters[value % characters.length]).join("");
+}
 
 export default function DashboardClient() {
   const router = useRouter();
@@ -110,6 +119,7 @@ export default function DashboardClient() {
     if (path.endsWith("/cases")) return "cases";
     if (path.endsWith("/locations")) return "locations";
     if (path.endsWith("/departments")) return "departments";
+    if (path.endsWith("/users")) return "users";
     return "monitoring";
   }, []);
 
@@ -166,6 +176,19 @@ export default function DashboardClient() {
       setDepartmentsLoading(false);
     }
   }, [token, isSuperAdmin]);
+
+  const handleCreateAdmin = useCallback(
+    async (input: { fullName: string; email: string; locationId: string }) => {
+      if (!token || !isSuperAdmin) {
+        throw new Error("Only Super Admins can create administrator accounts.");
+      }
+
+      const password = generatePassword();
+      await createAdminUser(token, { ...input, password });
+      return password;
+    },
+    [token, isSuperAdmin]
+  );
 
   const {
     monitoringMetrics,
@@ -470,6 +493,7 @@ export default function DashboardClient() {
             cases: `${adminBasePath}/cases`,
             locations: `${adminBasePath}/locations`,
             departments: `${adminBasePath}/departments`,
+            users: `${adminBasePath}/users`,
           }
         : currentUser?.role === "district_officer"
         ? {
@@ -757,6 +781,14 @@ export default function DashboardClient() {
             onNewDepartmentScopeChange={setNewDepartmentScope}
             onCreateDepartment={handleCreateDepartment}
             onUpdateDepartment={handleUpdateDepartment}
+          />
+        ) : null;
+
+      case "users":
+        return isSuperAdmin ? (
+          <UsersTab
+            districtOptions={districtFilterOptions}
+            onCreateAdmin={handleCreateAdmin}
           />
         ) : null;
 

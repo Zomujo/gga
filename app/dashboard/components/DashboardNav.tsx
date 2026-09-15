@@ -45,7 +45,7 @@ export function DashboardNav({
     ? tabs.filter((t) =>
         isSuperAdmin
           ? t.id !== "staff_dashboard"
-          : t.id !== "staff_dashboard" && t.id !== "departments"
+          : t.id !== "staff_dashboard" && t.id !== "departments" && t.id !== "users"
       )
     : isDistrictOfficer
     ? tabs.filter((t) => t.id === "staff_dashboard" || t.id === "cases")
