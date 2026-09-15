@@ -7,6 +7,7 @@ import {
   getUser,
   submitComplaint as submitComplaintApi,
   submitComplaintByNavigator,
+  uploadComplaintAttachment,
   updateComplaintStatus as updateComplaintStatusApi,
   type ApiComplaint,
   type ApiUser,
@@ -40,6 +41,7 @@ export interface ComplaintFormState {
   description: string;
   otherCategory: string;
   complaintType: "general" | "detailed";
+  attachment: File | null;
 }
 
 const initialFormState: ComplaintFormState = {
@@ -61,6 +63,7 @@ const initialFormState: ComplaintFormState = {
   description: "",
   otherCategory: "",
   complaintType: "general",
+  attachment: null,
 };
 
 function getInitialFormState(currentUser: ApiUser | null): ComplaintFormState {
@@ -219,10 +222,25 @@ export function useComplaints({
             ? await submitComplaintByNavigator(token, base)
             : await submitComplaintApi(token, createPayload);
 
+        let attachmentError: string | null = null;
+        if (complaintForm.attachment) {
+          try {
+            await uploadComplaintAttachment(token, result.id, complaintForm.attachment);
+          } catch (error) {
+            attachmentError =
+              error instanceof Error ? error.message : "Failed to upload photo";
+          }
+        }
+
         clearSessionCache(`complaints:${cacheScope}:`);
         await refreshComplaints(undefined, undefined, undefined, true);
 
         setComplaintForm(getInitialFormState(currentUser));
+        if (attachmentError) {
+          setComplaintsError(
+            `Report ${result.code} was submitted, but the photo could not be uploaded: ${attachmentError}`
+          );
+        }
         setComplaintStatus(
           `Complaint submitted successfully. Code: ${result.code}`
         );

@@ -93,7 +93,7 @@ export default function DashboardClient() {
       label: location.label,
     }));
   const scopedLocationOptions =
-    isSuperAdmin || !adminDistrict
+    !adminDistrict
       ? locationOptions
       : locationOptions.filter(
           (location) =>
@@ -842,7 +842,6 @@ export default function DashboardClient() {
           complaintStatus={complaintStatus}
           complaintsError={complaintsError}
           locationOptions={locationOptions}
-          isLocationLocked={currentUser.role === "navigator"}
           showAnonymousToggle={currentUser.role === "navigator"}
           onSubmit={handleComplaintSubmitWithClose}
           onClose={handleCloseNewCaseModal}

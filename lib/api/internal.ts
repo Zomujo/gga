@@ -164,7 +164,7 @@ export async function getUser(token: string, id: string): Promise<ApiUser> {
 export async function submitComplaint(
   token: string,
   input: { phoneNumber: string; district: string; category: string; otherCategory?: string; description?: string }
-): Promise<{ code: string }> {
+): Promise<{ id: string; code: string }> {
   const locationId = await resolveLocationId(input.district, token);
   if (!locationId) throw new ApiError("No locations are configured yet. Please create at least one location.", 400);
   const payload = await request<RawApiSuccess<RawCase>>("/cases/citizen", {
@@ -179,7 +179,7 @@ export async function submitComplaint(
     },
   });
   const created = unwrapData<RawCase>(payload);
-  return { code: created.code };
+  return { id: created.id, code: created.code };
 }
 
 export async function submitComplaintByNavigator(
@@ -204,7 +204,7 @@ export async function submitComplaintByNavigator(
     description?: string;
   },
   options?: { code?: string }
-): Promise<{ code: string }> {
+): Promise<{ id: string; code: string }> {
   void options;
   const locationId = await resolveLocationId(input.district, token);
   if (!locationId) throw new ApiError("No locations are configured yet. Please create at least one location.", 400);
@@ -223,7 +223,26 @@ export async function submitComplaintByNavigator(
     },
   });
   const created = unwrapData<RawCase>(payload);
-  return { code: created.code };
+  return { id: created.id, code: created.code };
+}
+
+export async function uploadComplaintAttachment(
+  token: string,
+  caseId: string,
+  file: File
+): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const payload = await request<RawApiSuccess<string>>(
+    `/cases/${caseId}/attachment`,
+    {
+      method: "PUT",
+      token,
+      body: formData,
+      isFormData: true,
+    }
+  );
+  return unwrapData<string>(payload);
 }
 
 export async function getNavigators(token: string): Promise<{ rows: ApiUser[] }> {
