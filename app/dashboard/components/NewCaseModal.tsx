@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import type { ComplaintFormState } from "../hooks/useComplaints";
 import { categoryOptions } from "../utils/constants";
 
@@ -38,6 +38,30 @@ export function NewCaseModal({
   const [pickerOpen, setPickerOpen] = useState<"location" | "category" | null>(
     null
   );
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
+  const attachmentPreviewUrlRef = useRef<string | null>(null);
+  const [attachmentPreviewUrl, setAttachmentPreviewUrl] = useState<string | null>(
+    null
+  );
+
+  useEffect(() => {
+    return () => {
+      if (attachmentPreviewUrlRef.current) {
+        URL.revokeObjectURL(attachmentPreviewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const setAttachment = (attachment: File | null) => {
+    if (attachmentPreviewUrlRef.current) {
+      URL.revokeObjectURL(attachmentPreviewUrlRef.current);
+    }
+
+    const previewUrl = attachment ? URL.createObjectURL(attachment) : null;
+    attachmentPreviewUrlRef.current = previewUrl;
+    setAttachmentPreviewUrl(previewUrl);
+    setComplaintForm((prev) => ({ ...prev, attachment }));
+  };
 
   const selectedLocationLabel =
     locationOptions.find((opt) => opt.value === complaintForm.district)?.label ??
@@ -239,26 +263,53 @@ export function NewCaseModal({
               />
             </label>
 
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-gray-700">
+            <div className="space-y-1">
+              <label
+                htmlFor="report-attachment"
+                className="text-sm font-medium text-gray-700"
+              >
                 Photo attachment
-              </span>
+              </label>
               <input
+                ref={attachmentInputRef}
+                id="report-attachment"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 disabled={complaintSubmitting}
                 className="block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f4efe5] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[#7a5a3b] hover:file:bg-[#e8dfcf]"
-                onChange={(event) =>
-                  setComplaintForm((prev) => ({
-                    ...prev,
-                    attachment: event.target.files?.[0] ?? null,
-                  }))
-                }
+                onChange={(event) => setAttachment(event.target.files?.[0] ?? null)}
               />
               <p className="text-xs text-gray-500">
                 JPG, PNG, or WebP. The photo uploads only after the report is created.
               </p>
-            </label>
+              {attachmentPreviewUrl && complaintForm.attachment && (
+                <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={attachmentPreviewUrl}
+                    alt="Selected report attachment"
+                    className="max-h-56 w-full rounded-md object-contain"
+                  />
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="min-w-0 truncate text-xs text-gray-600">
+                      {complaintForm.attachment.name}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAttachment(null);
+                        if (attachmentInputRef.current) {
+                          attachmentInputRef.current.value = "";
+                        }
+                      }}
+                      className="shrink-0 text-xs font-medium text-red-600 hover:text-red-700"
+                    >
+                      Remove photo
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           {complaintStatus && (

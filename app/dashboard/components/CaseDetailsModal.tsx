@@ -405,6 +405,30 @@ export function CaseDetailsModal({
             </p>
           </div>
 
+          {activeComplaint.attachmentUrl && (
+            <div>
+              <p className="text-xs uppercase tracking-wide text-gray-500">
+                Photo Evidence
+              </p>
+              <a
+                href={activeComplaint.attachmentUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 block overflow-hidden rounded-lg border border-gray-200 bg-gray-50"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={activeComplaint.attachmentUrl}
+                  alt={`Photo evidence for case ${caseReference}`}
+                  className="max-h-96 w-full object-contain"
+                />
+              </a>
+              <p className="mt-1 text-xs text-gray-500">
+                Select the image to open it at full size.
+              </p>
+            </div>
+          )}
+
           <div>
             <p className="text-xs uppercase tracking-wide text-gray-500">
               Created
